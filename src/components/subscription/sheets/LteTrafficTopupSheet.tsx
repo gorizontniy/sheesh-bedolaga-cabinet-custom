@@ -80,7 +80,7 @@ export function LteTrafficTopupSheet({
             </div>
             <div className="mt-1 text-sm text-dark-400">
               LTE: {currentLteTraffic.traffic_used_gb.toFixed(1)} /{' '}
-              {currentLteTraffic.traffic_limit_gb} {t('common.units.gb')}
+              {currentLteTraffic.traffic_limit_gb.toFixed(0)} {t('common.units.gb')}
             </div>
           </div>
           <ChevronRightIcon className="text-dark-400" />
