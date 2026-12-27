@@ -567,7 +567,7 @@ const GlassCard = memo(function GlassCard({ section, index, searchTerm }: GlassC
       {/* Header */}
       <div className="flex items-center gap-2.5 border-b border-dark-700/30 px-3.5 py-2.5 light:border-champagne-300/30">
         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-500 text-on-accent">
-          <span className="text-xs font-bold text-dark-50" aria-hidden="true">
+          <span className="text-xs font-bold" aria-hidden="true">
             {visibleItems.length}
           </span>
         </div>
