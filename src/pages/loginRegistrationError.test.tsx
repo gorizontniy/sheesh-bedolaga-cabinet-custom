@@ -93,6 +93,28 @@ it('shows the brand mark at once, whatever logo is uploaded', () => {
   expect(container.querySelector('.brand-mark svg')).not.toBeNull();
   expect(container.querySelector('img')).toBeNull();
 });
+afterEach(() => {
+  cleanup();
+  client.clear();
+});
+
+function error(status: number, detail: unknown) {
+  const headers = new AxiosHeaders();
+  const config = { headers };
+  return new AxiosError(
+    'Request failed',
+    'ERR_BAD_REQUEST',
+    config,
+    {},
+    {
+      status,
+      statusText: '',
+      headers,
+      config,
+      data: { detail },
+    },
+  );
+}
 
 it.each([
   ['register', 400, 'Disposable email addresses are not allowed', 'apiErrors.disposableEmail'],

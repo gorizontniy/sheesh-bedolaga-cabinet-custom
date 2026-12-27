@@ -4,7 +4,7 @@ import { computeThemeCssVars } from '../hooks/useThemeColors';
 import { isThemeEnabled, LIME_COLORS, themeClasses } from './themes';
 import { zoneHex } from './zoneHex';
 
-const css = readFileSync('src/styles/brand.css', 'utf-8').replaceAll('\r\n', '\n');
+const css = readFileSync('src/styles/brand.css', 'utf-8').replace(/\r\n/g, '\n');
 const limeBlock = css.slice(css.indexOf('.lime {\n  --color-champagne-50'));
 const lime = Object.fromEntries(
   [...limeBlock.matchAll(/(--color-[a-z0-9-]+): ([^;!]+?)(?: !important)?;/g)].map((m) => [

@@ -172,7 +172,7 @@ export function AppHeader({
             >
               <BrandMark className="h-10 w-10" />
               {appName && (
-                <span className="whitespace-nowrap font-display text-sm font-semibold tracking-tight text-dark-100">
+                <span className="mr-2 whitespace-nowrap font-display text-[13px] font-semibold tracking-tight text-dark-100">
                   {appName}
                 </span>
               )}
