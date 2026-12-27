@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { AxiosError, AxiosHeaders } from 'axios';
@@ -75,36 +75,23 @@ beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
 
-it('displays a delayed logo with unchanged cached branding without user interaction', async () => {
+// Sheesh: the login page draws the brand mark itself, the uploaded logo is not awaited there.
+it('shows the brand mark at once, whatever logo is uploaded', () => {
   logo.cached = {
     name: 'Example Cabinet',
     logo_letter: 'E',
     logo_url: '/cabinet/branding/logo',
     has_custom_logo: true,
   };
-  let finish!: () => void;
-  const loading = new Promise<void>((resolve) => {
-    finish = resolve;
-  });
-  logo.preload.mockReturnValue(loading);
-  render(
+  const { container } = render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <Login />
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  await waitFor(() => expect(client.isFetching()).toBe(1));
-  expect(screen.queryByRole('img', { name: 'Example Cabinet' })).toBeNull();
-  await act(async () => {
-    logo.blob = 'blob:example-logo';
-    finish();
-    await loading;
-  });
-  const image = await screen.findByRole('img', { name: 'Example Cabinet' });
-  expect(image.getAttribute('src')).toBe('blob:example-logo');
-  fireEvent.load(image);
-  expect(image.className).toContain('opacity-100');
+  expect(container.querySelector('.brand-mark svg')).not.toBeNull();
+  expect(container.querySelector('img')).toBeNull();
 });
 afterEach(() => {
   cleanup();
@@ -128,40 +115,6 @@ function error(status: number, detail: unknown) {
     },
   );
 }
-
-it('shows the successful logo retry after the cached preload failed', async () => {
-  logo.cached = {
-    name: 'Retry Cabinet',
-    logo_letter: 'R',
-    logo_url: '/cabinet/branding/logo',
-    has_custom_logo: true,
-  };
-  let finishBranding!: (branding: BrandingInfo) => void;
-  logo.fetch.mockReturnValue(
-    new Promise<BrandingInfo>((resolve) => {
-      finishBranding = resolve;
-    }),
-  );
-  logo.preload
-    .mockImplementationOnce(async () => {})
-    .mockImplementationOnce(async () => {
-      logo.blob = 'blob:retried-logo';
-    });
-  render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <Login />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
-  await waitFor(() => expect(logo.preload).toHaveBeenCalledOnce());
-  await act(async () => {
-    if (!logo.cached) throw new Error('Missing test branding');
-    finishBranding(logo.cached);
-  });
-  const image = await screen.findByRole('img', { name: 'Retry Cabinet' });
-  expect(image.getAttribute('src')).toBe('blob:retried-logo');
-});
 
 it.each([
   ['register', 400, 'Disposable email addresses are not allowed', 'apiErrors.disposableEmail'],

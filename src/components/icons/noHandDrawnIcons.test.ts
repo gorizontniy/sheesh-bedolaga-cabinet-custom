@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 const SRC = join(import.meta.dirname, '..', '..');
 
 const ALLOWED = new Set([
+  'brand/BrandMark.tsx', // Sheesh: логотип бренда
   'components/icons/index.tsx', // RemnawaveIcon — логотип панели
   'components/icons/LandingIcons.tsx',
   'components/OAuthProviderIcon.tsx',

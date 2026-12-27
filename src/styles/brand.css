@@ -1,0 +1,257 @@
+/*
+ * Sheesh brand layer over the upstream cabinet: fonts, the lime theme, glass and buttons.
+ * Loaded after globals.css and only overrides tokens and shared classes, so upstream merges
+ * stay easy. Dark and light palettes live in the admin (Theme tab); lime is defined here.
+ */
+
+@font-face {
+  font-family: "Onest";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/onest-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: "Onest";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/onest-latin-wght-normal.woff2") format("woff2");
+  unicode-range:
+    U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212;
+}
+/* The rouble sign lives here. */
+@font-face {
+  font-family: "Onest";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/onest-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+100-130, U+132-151, U+154-24F, U+1E00-1EFF, U+20B4, U+20B8, U+20BA, U+20BC-20BD;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/unbounded-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+301, U+400-45F, U+490-491, U+2116;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/unbounded-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+301, U+400-45F, U+490-491, U+2116;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0-FF, U+131, U+152-153, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+/* ── Glass tokens ── */
+:root {
+  --bento-radius: 22px;
+  --bento-radius-lg: 26px;
+  --brand-glass: rgba(30, 32, 37, 0.62);
+  --brand-glass-hover: rgba(40, 43, 49, 0.72);
+  --brand-hairline: rgba(241, 242, 238, 0.1);
+  --brand-highlight: rgba(255, 255, 255, 0.08);
+  --brand-track: rgba(241, 242, 238, 0.12);
+  --brand-glow: rgba(204, 255, 47, 0.16);
+}
+/* Labels on tints need a darker amber and red than the dark theme. */
+.light {
+  --color-urgent-400: 138, 67, 0;
+  --color-critical-500: 190, 24, 40;
+  --brand-glass: rgba(255, 255, 255, 0.74);
+  --brand-glass-hover: rgba(255, 255, 255, 0.92);
+  --brand-hairline: rgba(14, 15, 18, 0.09);
+  --brand-highlight: rgba(255, 255, 255, 0.7);
+  --brand-track: rgba(14, 15, 18, 0.1);
+  --brand-glow: rgba(204, 255, 47, 0.62);
+}
+.lime {
+  --brand-glass: rgba(255, 255, 255, 0.44);
+  --brand-glass-hover: rgba(255, 255, 255, 0.62);
+  --brand-hairline: rgba(14, 15, 18, 0.13);
+  --brand-highlight: rgba(255, 255, 255, 0.55);
+  --brand-track: rgba(14, 15, 18, 0.16);
+  --brand-glow: rgba(255, 255, 255, 0.72);
+}
+
+/* Lime: a light theme on the brand colour with ink as its accent. Values come from
+   computeThemeCssVars(LIME_COLORS), themes.test.ts keeps them in step and readable. */
+.lime {
+  --color-champagne-50: 226, 255, 138 !important;
+  --color-champagne-100: 219, 255, 111 !important;
+  --color-champagne-200: 204, 255, 47 !important;
+  --color-champagne-300: 174, 217, 41 !important;
+  --color-champagne-400: 144, 179, 34 !important;
+  --color-champagne-500: 84, 103, 25 !important;
+  --color-champagne-600: 54, 64, 15 !important;
+  --color-champagne-700: 41, 48, 16 !important;
+  --color-champagne-800: 28, 32, 17 !important;
+  --color-champagne-900: 14, 15, 18 !important;
+  --color-champagne-950: 14, 15, 18 !important;
+  --color-accent-50: 247, 247, 248 !important;
+  --color-success-50: 244, 250, 246 !important;
+  --color-warning-50: 253, 247, 242 !important;
+  --color-error-50: 252, 243, 244 !important;
+  --color-accent-100: 230, 232, 235 !important;
+  --color-success-100: 229, 243, 233 !important;
+  --color-warning-100: 249, 236, 223 !important;
+  --color-error-100: 247, 228, 230 !important;
+  --color-accent-200: 185, 189, 201 !important;
+  --color-success-200: 178, 233, 194 !important;
+  --color-warning-200: 255, 204, 156 !important;
+  --color-error-200: 246, 179, 184 !important;
+  --color-accent-500: 14, 15, 18 !important;
+  --color-success-500: 31, 107, 52 !important;
+  --color-warning-500: 138, 67, 0 !important;
+  --color-error-500: 179, 21, 31 !important;
+  --color-accent-600: 13, 14, 17 !important;
+  --color-success-600: 27, 93, 46 !important;
+  --color-warning-600: 120, 58, 0 !important;
+  --color-error-600: 152, 18, 27 !important;
+  --color-accent-700: 13, 14, 17 !important;
+  --color-success-700: 23, 80, 39 !important;
+  --color-warning-700: 103, 50, 0 !important;
+  --color-error-700: 125, 15, 22 !important;
+  --color-accent-800: 13, 14, 17 !important;
+  --color-success-800: 19, 66, 33 !important;
+  --color-warning-800: 86, 41, 0 !important;
+  --color-error-800: 99, 12, 17 !important;
+  --color-accent-900: 14, 15, 17 !important;
+  --color-success-900: 19, 49, 28 !important;
+  --color-warning-900: 62, 33, 7 !important;
+  --color-error-900: 66, 15, 18 !important;
+  --color-accent-950: 14, 15, 17 !important;
+  --color-success-950: 14, 37, 21 !important;
+  --color-warning-950: 46, 25, 5 !important;
+  --color-error-950: 42, 9, 12 !important;
+  --color-on-accent: 204, 255, 47 !important;
+  --color-on-success: 255, 255, 255 !important;
+  --color-on-warning: 255, 255, 255 !important;
+  --color-on-error: 255, 255, 255 !important;
+  --color-light-bg: #ccff2f !important;
+  --color-light-surface: #e2ff8a !important;
+  --color-light-text: #0e0f12 !important;
+  --color-light-text-secondary: #36400f !important;
+  --color-urgent-400: 122, 60, 0;
+  --color-critical-500: 179, 21, 31;
+}
+
+/* ── One soft glow behind the page. A gradient, not a blur filter: cheap on phones. ── */
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 6vh;
+  right: -22vmax;
+  width: 78vmax;
+  height: 78vmax;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--brand-glow) 0%, transparent 62%);
+}
+
+/* ── Type ── */
+h1,
+.stat-value {
+  font-family: "Twemoji Country Flags", "Unbounded", "Onest", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+/* Unbounded is a third wider than the old face: the same titles need a smaller size. */
+h1.text-2xl {
+  font-size: 1.3rem;
+  line-height: 1.7rem;
+}
+h1.text-xl {
+  font-size: 1.1rem;
+  line-height: 1.5rem;
+}
+.stat-value {
+  font-size: 1.35rem;
+  line-height: 1.75rem;
+}
+.font-display {
+  letter-spacing: -0.035em;
+}
+
+/* ── Cards ── */
+.card,
+.bento-card,
+.light .card,
+.light .bento-card {
+  background-color: var(--brand-glass);
+  border-color: var(--brand-hairline);
+  box-shadow: inset 0 1px 0 0 var(--brand-highlight);
+}
+.card-hover:hover,
+.bento-card-hover:hover,
+.light .card-hover:hover,
+.light .bento-card-hover:hover {
+  background-color: var(--brand-glass-hover);
+}
+@media (min-width: 1024px) {
+  .card,
+  .bento-card {
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  }
+}
+
+/* Fixed Tailwind hues are picked for the dark theme; the light ones need their dark shades. */
+.light :is(.text-purple-400, .text-violet-300, .text-violet-400) {
+  color: #6b21a8;
+}
+.light :is(.text-pink-400, .text-rose-400) {
+  color: #9d174d;
+}
+.light :is(.text-blue-300, .text-blue-400, .text-sky-300, .text-sky-400, .text-cyan-300) {
+  color: #0b4f8a;
+}
+.light :is(.text-amber-200, .text-amber-400, .text-yellow-400) {
+  color: #7a3b00;
+}
+.light .text-emerald-400 {
+  color: #065f46;
+}
+
+/* ── Buttons: the accent is the main action in every theme ── */
+.btn {
+  border-radius: 10px;
+}
+.btn-primary,
+.light .btn-primary {
+  background-color: rgb(var(--color-accent-500));
+  color: rgb(var(--color-on-accent));
+  box-shadow: none;
+}
+.btn-primary:hover,
+.light .btn-primary:hover {
+  background-color: color-mix(in srgb, rgb(var(--color-accent-500)) 88%, rgb(var(--color-dark-50)));
+}
+.btn-secondary,
+.light .btn-secondary {
+  background-color: transparent;
+  border-color: var(--brand-hairline);
+}
+.btn-secondary:hover,
+.light .btn-secondary:hover {
+  background-color: var(--brand-glass-hover);
+}
+
+::selection {
+  background: rgb(var(--color-accent-500));
+  color: rgb(var(--color-on-accent));
+}

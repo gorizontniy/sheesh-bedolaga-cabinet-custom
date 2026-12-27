@@ -5,6 +5,7 @@ import { DEFAULT_THEME_COLORS } from '../types/theme';
 import { applyThemeColors } from '../hooks/useThemeColors';
 import { usePlatform } from '@/platform';
 import { useTheme } from '../hooks/useTheme';
+import { LIME_PAGE } from '../brand/themes';
 
 interface ThemeColorsProviderProps {
   children: React.ReactNode;
@@ -14,7 +15,7 @@ export function ThemeColorsProvider({ children }: ThemeColorsProviderProps) {
   const { data: colors } = useQuery(themeColorsQueryOptions());
 
   const { theme: platformTheme, capabilities } = usePlatform();
-  const { isDark } = useTheme();
+  const { isDark, theme } = useTheme();
 
   // Apply colors on mount and when they change
   useEffect(() => {
@@ -27,16 +28,25 @@ export function ThemeColorsProvider({ children }: ThemeColorsProviderProps) {
 
     const themeColors = colors || DEFAULT_THEME_COLORS;
     // Use surface color for header/bottom bar to match app UI
-    const headerColor = isDark ? themeColors.darkSurface : themeColors.lightSurface;
+    const isLime = theme === 'lime';
+    const headerColor = isLime
+      ? LIME_PAGE
+      : isDark
+        ? themeColors.darkSurface
+        : themeColors.lightSurface;
     // Фон клиента под страницей — тот же, что у самой страницы. Иначе на
     // Android всё, что WebView не успел отрисовать, просвечивает цветом
     // клиента: чёрные прямоугольники и «прыгающие» цвета на Xiaomi.
-    const pageColor = isDark ? themeColors.darkBackground : themeColors.lightBackground;
+    const pageColor = isLime
+      ? LIME_PAGE
+      : isDark
+        ? themeColors.darkBackground
+        : themeColors.lightBackground;
 
     platformTheme.setHeaderColor(headerColor);
     platformTheme.setBottomBarColor(headerColor);
     platformTheme.setBackgroundColor(pageColor);
-  }, [capabilities.hasThemeSync, colors, isDark, platformTheme]);
+  }, [capabilities.hasThemeSync, colors, isDark, theme, platformTheme]);
 
   // Apply Telegram colors when theme or colors change
   useEffect(() => {

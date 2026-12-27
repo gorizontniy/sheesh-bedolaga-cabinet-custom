@@ -1,3 +1,4 @@
+import { BrandMark } from '@/brand/BrandMark';
 import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router';
@@ -12,7 +13,6 @@ import {
   getCachedBranding,
   setCachedBranding,
   preloadLogo,
-  isLogoPreloaded,
   type BrandingInfo,
   type EmailAuthEnabled,
 } from '../api/branding';
@@ -68,7 +68,6 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isTelegramWebApp, setIsTelegramWebApp] = useState(false);
-  const [logoLoaded, setLogoLoaded] = useState(() => isLogoPreloaded());
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState('');
@@ -120,7 +119,6 @@ export default function Login() {
       const data = await brandingApi.getBranding();
       setCachedBranding(data);
       await preloadLogo(data);
-      setLogoUrl(brandingApi.getLogoUrl(data));
       return data;
     },
     staleTime: 60000,
@@ -183,26 +181,6 @@ export default function Login() {
   };
 
   const appName = branding ? branding.name : import.meta.env.VITE_APP_NAME || 'VPN';
-  const appLogo = branding?.logo_letter || import.meta.env.VITE_APP_LOGO || 'V';
-  const [logoUrl, setLogoUrl] = useState<string | null>(() =>
-    branding ? brandingApi.getLogoUrl(branding) : null,
-  );
-
-  useEffect(() => {
-    let active = true;
-    if (!branding?.has_custom_logo) {
-      setLogoUrl(null);
-      return;
-    }
-    // Query data may be identical to the cached branding. The blob finishing
-    // still needs its own state update, without waiting for a form interaction.
-    void preloadLogo(branding).then(() => {
-      if (active) setLogoUrl(brandingApi.getLogoUrl(branding));
-    });
-    return () => {
-      active = false;
-    };
-  }, [branding]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -436,23 +414,7 @@ export default function Login() {
       <div className="relative w-full max-w-md space-y-5">
         {/* Logo & branding */}
         <div className="text-center">
-          <div className="relative mx-auto mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-dark-700/50 bg-dark-800/80 shadow-md">
-            {/* Letter fallback */}
-            <span
-              className={`absolute text-lg font-bold text-accent-400 transition-opacity duration-200 ${branding?.has_custom_logo && logoLoaded ? 'opacity-0' : 'opacity-100'}`}
-            >
-              {appLogo}
-            </span>
-            {/* Logo image */}
-            {branding?.has_custom_logo && logoUrl && (
-              <img
-                src={logoUrl}
-                alt={appName || 'Logo'}
-                className={`absolute h-full w-full object-contain transition-opacity duration-200 ${logoLoaded ? 'opacity-100' : 'opacity-0'}`}
-                onLoad={() => setLogoLoaded(true)}
-              />
-            )}
-          </div>
+          <BrandMark className="mx-auto mb-4 h-14 w-14" />
           {appName && <h1 className="text-2xl font-bold text-dark-50">{appName}</h1>}
 
           {/* Referral Banner */}

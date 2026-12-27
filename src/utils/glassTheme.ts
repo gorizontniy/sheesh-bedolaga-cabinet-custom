@@ -9,10 +9,8 @@ const TEXT_VAR = '--color-dark-50';
 export function getGlassColors(isDark: boolean) {
   return {
     // Card container
-    cardBg: isDark
-      ? 'linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)'
-      : 'linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.88) 100%)',
-    cardBorder: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.1)',
+    cardBg: 'var(--brand-glass)',
+    cardBorder: 'var(--brand-hairline)',
 
     // Inner sections (cards within cards)
     innerBg: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)',
@@ -38,7 +36,7 @@ export function getGlassColors(isDark: boolean) {
     textGhost: `rgba(var(${TEXT_VAR}), ${isDark ? 0.08 : 0.06})`,
 
     // Progress bar track
-    trackBg: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+    trackBg: 'var(--brand-track)',
     trackBorder: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.06)',
 
     // Code blocks

@@ -66,7 +66,7 @@ export function CommandPalette({
   const navigate = useNavigate();
   const { haptic } = usePlatform();
   const isAdmin = useAuthStore((state) => state.isAdmin);
-  const { toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark, nextTheme } = useTheme();
   const [search, setSearch] = useState('');
 
   const runCommand = useCallback(
@@ -107,7 +107,7 @@ export function CommandPalette({
       action: () => navigate('/subscriptions'),
     },
     {
-      label: isDark ? t('theme.light') || 'Light mode' : t('theme.dark') || 'Dark mode',
+      label: t(`theme.${nextTheme}`),
       icon: isDark ? SunIcon : MoonIcon,
       action: toggleTheme,
     },

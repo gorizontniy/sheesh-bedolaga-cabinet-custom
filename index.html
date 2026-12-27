@@ -21,20 +21,9 @@
     <title>__APP_NAME__</title>
     <meta name="application-name" content="__APP_NAME__" />
     <meta name="apple-mobile-web-app-title" content="__APP_NAME__" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media = 'all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
+    <!-- Шрифты бренда лежат у нас (public/fonts): без запросов к Google. -->
+    <link rel="preload" href="/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/unbounded-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // Load Telegram Web App script only inside Telegram environment
       (function () {
@@ -63,6 +52,9 @@
       }
       :where(html.light) body {
         background-color: #f7e7ce;
+      }
+      html.lime body {
+        background-color: #ccff2f;
       }
       /* Схема следует классу темы, а не системной настройке: нативные контролы
          и скроллбары должны совпадать с выбранной темой. Дублируется в
@@ -101,8 +93,10 @@
           } catch (e) {}
 
           var theme;
-          if (stored === 'light' || stored === 'dark') {
-            theme = enabled[stored] ? stored : enabled.dark ? 'dark' : 'light';
+          if (stored === 'light' || stored === 'dark' || stored === 'lime') {
+            // Лайм — вариант светлой темы, см. src/brand/themes.ts.
+            var family = stored === 'lime' ? 'light' : stored;
+            theme = enabled[family] ? stored : enabled.dark ? 'dark' : 'light';
           } else if (window.matchMedia('(prefers-color-scheme: light)').matches && enabled.light) {
             theme = 'light';
           } else {
@@ -110,7 +104,8 @@
           }
 
           var root = document.documentElement;
-          root.classList.remove('dark', 'light');
+          root.classList.remove('dark', 'light', 'lime');
+          if (theme === 'lime') root.classList.add('light');
           root.classList.add(theme);
           if (theme === 'light') {
             var meta = document.querySelector('meta[name="theme-color"]');
@@ -162,7 +157,11 @@
             document.head.appendChild(style);
           }
           var isLight = root.classList.contains('light');
-          var chrome = isLight ? applied['--color-light-bg'] : applied['--color-dark-bg'];
+          var chrome = root.classList.contains('lime')
+            ? '#ccff2f'
+            : isLight
+              ? applied['--color-light-bg']
+              : applied['--color-dark-bg'];
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta && chrome) meta.setAttribute('content', css(chrome));
         } catch (e) {
