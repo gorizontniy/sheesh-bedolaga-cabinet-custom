@@ -121,7 +121,7 @@ export default {
         // so it never affects any other glyph). Global root fix for flags everywhere.
         sans: [
           'Twemoji Country Flags',
-          'Manrope',
+          'Onest',
           'system-ui',
           '-apple-system',
           'BlinkMacSystemFont',
@@ -129,14 +129,17 @@ export default {
           'Roboto',
           'sans-serif',
         ],
-        display: ['Twemoji Country Flags', 'Outfit', 'Manrope', 'system-ui', 'sans-serif'],
-        mono: ['Twemoji Country Flags', 'IBM Plex Mono', 'ui-monospace', 'monospace'],
+        display: ['Twemoji Country Flags', 'Unbounded', 'Onest', 'system-ui', 'sans-serif'],
+        mono: ['Twemoji Country Flags', 'JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
+        // Радиусы бренда: карточки 22-28, контролы 10-14.
+        '2xl': '20px',
+        '3xl': '26px',
         bento: '24px',
         '4xl': '32px',
         // Linear design tokens
-        linear: '8px',
+        linear: '10px',
         'linear-lg': '12px',
       },
       spacing: {

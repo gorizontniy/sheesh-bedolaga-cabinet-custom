@@ -1,3 +1,4 @@
+import { BrandMark } from '@/brand/BrandMark';
 import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -50,8 +51,6 @@ export default function TelegramRedirect() {
   });
 
   const appName = branding ? branding.name : import.meta.env.VITE_APP_NAME || 'VPN';
-  const logoLetter = branding?.logo_letter || import.meta.env.VITE_APP_LOGO || 'V';
-  const logoUrl = branding ? brandingApi.getLogoUrl(branding) : null;
 
   // Get redirect target from URL params (validated)
   const redirectTo = getSafeRedirectPath(searchParams.get('redirect'));
@@ -159,13 +158,7 @@ export default function TelegramRedirect() {
 
       <div className="relative w-full max-w-sm text-center">
         {/* Logo */}
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-accent-400 to-accent-600 shadow-lg shadow-accent-500/30">
-          {branding?.has_custom_logo && logoUrl ? (
-            <img src={logoUrl} alt={appName} className="h-full w-full object-cover" />
-          ) : (
-            <span className="text-3xl font-bold text-white">{logoLetter}</span>
-          )}
-        </div>
+        <BrandMark className="mx-auto mb-6 h-20 w-20" />
 
         <h1 className="mb-2 text-2xl font-bold text-dark-50">{appName}</h1>
 

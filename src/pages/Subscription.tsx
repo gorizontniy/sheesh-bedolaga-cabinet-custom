@@ -790,7 +790,7 @@ export default function Subscription() {
                         }}
                         aria-hidden="true"
                       />
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-accent-300/80">
+                      <span className="text-[11px] font-medium uppercase tracking-wider text-accent-300">
                         LTE / WL
                       </span>
                     </div>

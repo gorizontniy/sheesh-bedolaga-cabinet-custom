@@ -1,11 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { type EnabledThemes, DEFAULT_ENABLED_THEMES } from '../types/theme';
+import { type Theme, THEMES, isThemeEnabled, themeClasses } from '../brand/themes';
 import { themeColorsApi } from '../api/themeColors';
 import { STORAGE_KEYS } from '../config/constants';
 import { safeLocal } from '../utils/safeStorage';
 import { getTelegramColorScheme } from './useTelegramSDK';
-
-type Theme = 'dark' | 'light';
 
 const THEME_KEY = STORAGE_KEYS.THEME;
 const ENABLED_THEMES_KEY = STORAGE_KEYS.ENABLED_THEMES;
@@ -51,14 +50,11 @@ export function useTheme() {
     // Check localStorage first
     if (typeof window !== 'undefined') {
       const stored = safeLocal.getItem(THEME_KEY) as Theme | null;
-      if (stored === 'light' && enabled.light) {
-        return 'light';
-      }
-      if (stored === 'dark' && enabled.dark) {
-        return 'dark';
+      if (stored && isThemeEnabled(stored, enabled)) {
+        return stored;
       }
       // If stored theme is disabled, use the enabled one
-      if (stored && !enabled[stored]) {
+      if (stored) {
         return enabled.dark ? 'dark' : 'light';
       }
       // No stored preference: follow the Telegram client's color scheme in a Mini App.
@@ -86,7 +82,7 @@ export function useTheme() {
       setEnabledThemes(data);
       setIsLoading(false);
       // If current theme is disabled, switch to enabled one
-      if (!data[themeRef.current]) {
+      if (!isThemeEnabled(themeRef.current, data)) {
         const newTheme = data.dark ? 'dark' : 'light';
         setThemeState(newTheme);
       }
@@ -101,7 +97,7 @@ export function useTheme() {
           const data = JSON.parse(e.newValue) as EnabledThemes;
           setEnabledThemes(data);
           // If current theme is now disabled, switch to enabled one
-          if (!data[theme]) {
+          if (!isThemeEnabled(theme, data)) {
             const newTheme = data.dark ? 'dark' : 'light';
             setThemeState(newTheme);
           }
@@ -121,7 +117,7 @@ export function useTheme() {
       const data = e.detail;
       setEnabledThemes(data);
       // If current theme is now disabled, switch to enabled one
-      if (!data[theme]) {
+      if (!isThemeEnabled(theme, data)) {
         const newTheme = data.dark ? 'dark' : 'light';
         setThemeState(newTheme);
       }
@@ -143,7 +139,7 @@ export function useTheme() {
     const root = document.documentElement;
 
     // If current theme is disabled, switch to the enabled one
-    if (!enabledThemes[theme]) {
+    if (!isThemeEnabled(theme, enabledThemes)) {
       const newTheme = enabledThemes.dark ? 'dark' : 'light';
       if (newTheme !== theme) {
         setThemeState(newTheme);
@@ -151,13 +147,8 @@ export function useTheme() {
       }
     }
 
-    if (theme === 'light') {
-      root.classList.remove('dark');
-      root.classList.add('light');
-    } else {
-      root.classList.remove('light');
-      root.classList.add('dark');
-    }
+    root.classList.remove('dark', 'light', 'lime');
+    root.classList.add(...themeClasses(theme));
 
     safeLocal.setItem(THEME_KEY, theme);
     // Notify other useTheme() instances in the same tab
@@ -197,26 +188,21 @@ export function useTheme() {
   const setTheme = useCallback(
     (newTheme: Theme) => {
       // Only allow setting if theme is enabled
-      if (enabledThemes[newTheme]) {
+      if (isThemeEnabled(newTheme, enabledThemes)) {
         setThemeState(newTheme);
       }
     },
     [enabledThemes],
   );
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const newTheme = prev === 'dark' ? 'light' : 'dark';
-      // Only toggle if the new theme is enabled
-      if (enabledThemes[newTheme]) {
-        return newTheme;
-      }
-      return prev;
-    });
-  }, [enabledThemes]);
+  // Next enabled theme in the brand order: dark, light, lime.
+  const available = THEMES.filter((item) => isThemeEnabled(item, enabledThemes));
+  const nextTheme = available[(available.indexOf(theme) + 1) % available.length] ?? theme;
+  const toggleTheme = useCallback(() => setThemeState(nextTheme), [nextTheme]);
 
   const isDark = theme === 'dark';
-  const isLight = theme === 'light';
+  // Lime is a light theme with its own palette: every light-only branch applies to it.
+  const isLight = theme !== 'dark';
 
   // Check if theme switching is available (both themes enabled and loaded)
   const canToggle = !isLoading && enabledThemes.dark && enabledThemes.light;
@@ -225,7 +211,7 @@ export function useTheme() {
   const refreshEnabledThemes = useCallback(() => {
     fetchEnabledThemes().then((data) => {
       setEnabledThemes(data);
-      if (!data[theme]) {
+      if (!isThemeEnabled(theme, data)) {
         const newTheme = data.dark ? 'dark' : 'light';
         setThemeState(newTheme);
       }
@@ -236,6 +222,7 @@ export function useTheme() {
     theme,
     setTheme,
     toggleTheme,
+    nextTheme,
     isDark,
     isLight,
     enabledThemes,

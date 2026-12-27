@@ -221,7 +221,7 @@ export default function SubscriptionCardActive({
           />
           <Link
             to={`/subscriptions/${subscription.id}`}
-            className="mt-4 block rounded-xl border border-accent-400/25 bg-accent-400/15 px-3 py-2 text-center text-[12px] font-semibold text-accent-300 transition-colors hover:bg-accent-400/20"
+            className="mt-4 block rounded-xl border border-accent-400/25 bg-accent-400/15 px-3 py-2 text-center text-[12px] font-semibold text-dark-50 transition-colors hover:bg-accent-400/20"
           >
             Докупить LTE
           </Link>

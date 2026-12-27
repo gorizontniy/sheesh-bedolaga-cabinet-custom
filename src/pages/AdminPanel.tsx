@@ -117,7 +117,6 @@ interface AdminSection {
   id: string;
   titleKey: string;
   accent: string;
-  gradient: string;
   items: AdminNavItem[];
 }
 
@@ -126,8 +125,6 @@ const sections: AdminSection[] = [
     id: 'analytics',
     titleKey: 'admin.groups.analytics',
     accent: 'rgb(var(--color-success-400))',
-    gradient:
-      'linear-gradient(135deg, rgb(var(--color-success-400)), rgb(var(--color-accent-500)))',
     items: [
       {
         name: 'admin.nav.dashboard',
@@ -159,7 +156,6 @@ const sections: AdminSection[] = [
     id: 'users',
     titleKey: 'admin.groups.users',
     accent: 'rgb(var(--color-accent-400))',
-    gradient: 'linear-gradient(135deg, rgb(var(--color-accent-400)), rgb(var(--color-error-400)))',
     items: [
       { name: 'admin.nav.users', icon: 'users', to: '/admin/users', permission: 'users:read' },
       {
@@ -186,7 +182,6 @@ const sections: AdminSection[] = [
     id: 'tariffs',
     titleKey: 'admin.groups.tariffs',
     accent: 'rgb(var(--color-warning-400))',
-    gradient: 'linear-gradient(135deg, rgb(var(--color-warning-400)), rgb(var(--color-error-300)))',
     items: [
       { name: 'admin.nav.tariffs', icon: 'tag', to: '/admin/tariffs', permission: 'tariffs:read' },
       {
@@ -231,7 +226,6 @@ const sections: AdminSection[] = [
     id: 'marketing',
     titleKey: 'admin.groups.marketing',
     accent: 'rgb(var(--color-accent-300))',
-    gradient: 'linear-gradient(135deg, rgb(var(--color-accent-300)), rgb(var(--color-accent-600)))',
     items: [
       { name: 'admin.nav.news', icon: 'newspaper', to: '/admin/news', permission: 'news:read' },
       {
@@ -300,8 +294,6 @@ const sections: AdminSection[] = [
     id: 'system',
     titleKey: 'admin.groups.system',
     accent: 'rgb(var(--color-accent-500))',
-    gradient:
-      'linear-gradient(135deg, rgb(var(--color-accent-500)), rgb(var(--color-success-500)))',
     items: [
       {
         name: 'admin.nav.channelSubscriptions',
@@ -380,7 +372,6 @@ const sections: AdminSection[] = [
     id: 'security',
     titleKey: 'admin.groups.security',
     accent: 'rgb(var(--color-error-400))',
-    gradient: 'linear-gradient(135deg, rgb(var(--color-error-400)), rgb(var(--color-accent-600)))',
     items: [
       { name: 'admin.nav.roles', icon: 'shield', to: '/admin/roles', permission: 'roles:read' },
       {
@@ -575,10 +566,7 @@ const GlassCard = memo(function GlassCard({ section, index, searchTerm }: GlassC
     <div className="group/card relative overflow-hidden rounded-2xl border border-dark-700/50 bg-dark-800/30 backdrop-blur-xl transition-colors duration-200 hover:border-dark-600/80 light:border-champagne-300/50 light:bg-champagne-100/40 light:hover:border-champagne-400/60">
       {/* Header */}
       <div className="flex items-center gap-2.5 border-b border-dark-700/30 px-3.5 py-2.5 light:border-champagne-300/30">
-        <div
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-          style={{ background: section.gradient }}
-        >
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-500 text-on-accent">
           <span className="text-xs font-bold text-dark-50" aria-hidden="true">
             {visibleItems.length}
           </span>
