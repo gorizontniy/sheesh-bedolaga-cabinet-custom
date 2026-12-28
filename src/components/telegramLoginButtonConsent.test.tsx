@@ -132,6 +132,7 @@ describe('TelegramLoginButton (OIDC): 428 «нужно согласие»', () =
 
     await waitFor(() => expect(loginWithTelegramOIDC).toHaveBeenCalledTimes(2));
     expect(loginWithTelegramOIDC.mock.calls[1]).toEqual(['tok', CONSENT_DOCUMENTS]);
-    expect(navigate).toHaveBeenCalledWith('/');
+    // Sheesh: the sign-in page itself returns the person to the page they asked for.
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
