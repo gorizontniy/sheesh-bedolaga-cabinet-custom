@@ -34,7 +34,6 @@ import {
 import { useHaptic } from '../platform';
 import { resolveConnectionUrlForUi } from '../utils/connectionLink';
 import { getFlagEmoji } from '../utils/subscriptionHelpers';
-import Twemoji from '@/lib/twemoji';
 import { AutopayToggle } from '../components/subscription/manage/AutopayToggle';
 import { DailyPausePanel } from '../components/subscription/manage/DailyPausePanel';
 import {
@@ -50,55 +49,8 @@ import { LteTrafficTopupSheet } from '../components/subscription/sheets/LteTraff
 import { ServerManagementSheet } from '../components/subscription/sheets/ServerManagementSheet';
 import { DeleteSubscriptionSheet } from '../components/subscription/sheets/DeleteSubscriptionSheet';
 import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
+import { locationGroups } from '../brand/locations';
 import { safeLocal } from '../utils/safeStorage';
-
-type SubscriptionLocationBadge = {
-  key: string;
-  name: string;
-  countryCode: string | null;
-};
-
-const SMART_RELAY_SQUAD_UUID = 'b4528673-bac5-427f-b2e0-6b5e4cf22416';
-const LTE_RELAY_SQUAD_UUID = 'f1c6f786-0c75-4362-a285-47798e758541';
-const RU_ACCESS_SQUAD_UUID = '3b54bbba-863e-495e-ab65-6b9b41adf860';
-
-/** Map a backend "server" (squad) to the country / WL badges shown to users. */
-function getSubscriptionLocationBadges(server: {
-  uuid: string;
-  name: string;
-  country_code: string | null;
-}): SubscriptionLocationBadge[] {
-  const uuid = server.uuid.toLowerCase();
-  const normalizedName = server.name.toLowerCase();
-
-  if (uuid === SMART_RELAY_SQUAD_UUID || normalizedName.includes('smart #1')) {
-    return [
-      { key: `${server.uuid}:de`, name: 'Германия', countryCode: 'DE' },
-      { key: `${server.uuid}:fi`, name: 'Финляндия', countryCode: 'FI' },
-      { key: `${server.uuid}:se`, name: 'Швеция', countryCode: 'SE' },
-    ];
-  }
-
-  if (uuid === LTE_RELAY_SQUAD_UUID || normalizedName.includes('lte #1')) {
-    return [
-      { key: `${server.uuid}:wl-0`, name: 'Обход БС 0', countryCode: 'RU' },
-      { key: `${server.uuid}:wl-7`, name: 'Обход БС 7', countryCode: 'RU' },
-    ];
-  }
-
-  if (uuid === RU_ACCESS_SQUAD_UUID || normalizedName.includes('ru-access')) {
-    return [{ key: `${server.uuid}:ru`, name: 'Россия', countryCode: 'RU' }];
-  }
-
-  if (normalizedName.includes('test') || normalizedName.includes('bg msc')) {
-    return [];
-  }
-
-  // Unknown squads are hidden, not printed: the old fallback rendered the raw
-  // internal squad name to users (that is how 'RW-RU-Access-Squad' leaked into
-  // the UI). A new location must be added above deliberately.
-  return [];
-}
 
 /** Isolated countdown so 1s interval doesn't re-render the whole page */
 const CountdownTimer = memo(function CountdownTimer({
@@ -950,40 +902,34 @@ export default function Subscription() {
               </div>
 
               {/* ─── Locations ─── */}
-              {subscription.servers && subscription.servers.length > 0 && (
+              {locationGroups(subscription.servers ?? []).length > 0 && (
                 <div className="mb-5">
                   <div className="mb-2 text-[10px] font-medium uppercase tracking-wider text-dark-400">
                     {t('subscription.locationsLabel')}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {Array.from(
-                      new Map(
-                        subscription.servers
-                          .flatMap(getSubscriptionLocationBadges)
-                          .map(
-                            (location) =>
-                              [location.key, location] as [string, SubscriptionLocationBadge],
-                          ),
-                      ).values(),
-                    ).map((location) => (
-                      <span
-                        key={location.key}
-                        className="inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[11px] font-medium text-dark-50/50"
-                        style={{
-                          background: g.innerBorder,
-                          border: `1px solid ${g.trackBg}`,
-                        }}
-                      >
-                        {location.countryCode && (
-                          <span className="text-xs">{getFlagEmoji(location.countryCode)}</span>
-                        )}
-                        <Twemoji
-                          tag="span"
-                          options={{ className: 'twemoji', folder: 'svg', ext: '.svg' }}
-                        >
-                          {location.name}
-                        </Twemoji>
-                      </span>
+                  <div className="space-y-3">
+                    {locationGroups(subscription.servers ?? []).map((group) => (
+                      <div key={group.key}>
+                        <div className="mb-1.5 text-[11px] leading-snug text-dark-400">
+                          <span className="font-semibold text-dark-100">{group.title}</span>{' '}
+                          {group.hint}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {group.chips.map((chip) => (
+                            <span
+                              key={chip.key}
+                              className="inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[11px] font-medium text-dark-200"
+                              style={{
+                                background: g.innerBorder,
+                                border: `1px solid ${g.trackBg}`,
+                              }}
+                            >
+                              <span className="text-xs">{getFlagEmoji(chip.countryCode)}</span>
+                              {chip.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>
