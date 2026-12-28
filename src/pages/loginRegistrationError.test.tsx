@@ -197,3 +197,23 @@ it('reads refreshed Telegram credentials after a rejected first attempt', async 
     'auth_date=2&hash=fresh',
   ]);
 });
+
+it.each([
+  ['a visitor from the site', 'site_landing', true],
+  ['a visitor without a label', null, false],
+] as const)('opens the right tab for %s', (_who, slug, register) => {
+  localStorage.clear();
+  if (slug) {
+    localStorage.setItem('campaign_slug', slug);
+    localStorage.setItem('campaign_slug_ttl', String(Date.now() + 60_000));
+  }
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  expect(Boolean(screen.queryByLabelText('auth.confirmPassword'))).toBe(register);
+  localStorage.clear();
+});
