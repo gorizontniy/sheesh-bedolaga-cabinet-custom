@@ -7,6 +7,7 @@ import {
 import { isInTelegramWebApp } from '../hooks/useTelegramSDK';
 import { API } from '../config/constants';
 import { isBackendUnavailableError, reportPossibleBackendDown } from '../api/health';
+import { markAccount } from './accountFlag';
 import { safeLocal, safeSession } from './safeStorage';
 
 const TOKEN_KEYS = {
@@ -105,6 +106,7 @@ export const tokenStorage = {
   },
 
   setTokens(accessToken: string, refreshToken: string): void {
+    markAccount();
     try {
       sessionStorage.setItem(TOKEN_KEYS.ACCESS, accessToken);
       localStorage.setItem(TOKEN_KEYS.REFRESH, refreshToken);

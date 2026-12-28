@@ -9,6 +9,7 @@ import {
   consumeCampaignSlug,
   getPendingCampaignSlug,
 } from '../utils/campaign';
+import { forgetAccount, markAccount } from '../utils/accountFlag';
 import {
   captureReferralFromUrl,
   consumeReferralCode,
@@ -119,6 +120,7 @@ export const useAuthStore = create<AuthState>()(
           authApi.logout(refreshToken).catch(() => {});
         }
         tokenStorage.clearTokens();
+        forgetAccount();
         usePermissionStore.getState().reset();
         set({
           accessToken: null,
@@ -161,6 +163,8 @@ export const useAuthStore = create<AuthState>()(
         if (initState.isInitialized) {
           return;
         }
+        // People who signed in before the flag existed.
+        if (tokenStorage.getRefreshToken()) markAccount();
 
         if (initState.isInitializing && initState.promise) {
           return initState.promise;
