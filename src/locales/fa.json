@@ -8900,6 +8900,8 @@
     "deviceDiscount": "دستگاه‌ها",
     "periodDiscount": "{{days}} روز",
     "noDiscounts": "بدون تخفیف",
+    "contents": "فهرست",
+    "documents": "اسناد",
     "documentUnavailable": "سند هنوز در دسترس نیست."
   },
   "onboarding": {
@@ -9678,7 +9680,8 @@
   "footer": {
     "offer": "پیشنهاد عمومی",
     "privacy": "سیاست حفظ حریم خصوصی",
-    "recurrent": "پرداخت‌های مکرر"
+    "rules": "قوانین",
+    "recurrent": "تمدید خودکار"
   },
   "lite": {
     "status": {

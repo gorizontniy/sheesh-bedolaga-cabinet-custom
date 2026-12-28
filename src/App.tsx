@@ -325,6 +325,7 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/offer" element={<PublicLegal doc="offer" />} />
         <Route path="/privacy" element={<PublicLegal doc="privacy" />} />
+        <Route path="/rules" element={<PublicLegal doc="rules" />} />
         <Route path="/recurrent-payments" element={<PublicLegal doc="recurrent" />} />
         {/* Публичный список «эфирный номер → код» после розыгрыша — без входа */}
         <Route

@@ -9163,6 +9163,8 @@
     "loyalty": "Loyalty",
     "noFaq": "No FAQ available",
     "noContent": "No content available",
+    "contents": "Contents",
+    "documents": "Documents",
     "documentUnavailable": "This document is not available yet.",
     "updatedAt": "Updated",
     "noLoyaltyTiers": "Loyalty program is not available yet",
@@ -9706,7 +9708,8 @@
   "footer": {
     "offer": "Public Offer",
     "privacy": "Privacy Policy",
-    "recurrent": "Recurring Payments"
+    "rules": "Rules",
+    "recurrent": "Auto-renewal"
   },
   "lite": {
     "status": {
