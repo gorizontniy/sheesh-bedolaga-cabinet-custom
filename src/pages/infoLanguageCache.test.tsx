@@ -4,13 +4,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Info from './Info';
-import PublicLegal, { type PublicLegalDoc } from './PublicLegal';
+import PublicLegal from './PublicLegal';
+import type { PublicLegalDoc } from '../components/legalLinks';
 
 const state = vi.hoisted(() => ({ language: 'ru', get: vi.fn() }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: state.language } }),
 }));
 vi.mock('../components/LanguageSwitcher', () => ({ default: () => null }));
+vi.mock('@/brand/ThemeSwitch', () => ({ ThemeSwitch: () => null }));
 vi.mock('../api/client', () => ({ default: { get: (...args: unknown[]) => state.get(...args) } }));
 vi.mock('../api/infoPages', () => ({
   infoPagesApi: { getTabReplacements: async () => ({}), getPages: async () => [] },
@@ -38,7 +40,7 @@ afterEach(() => {
   client.clear();
 });
 
-it.each(['offer', 'privacy', 'recurrent'] as PublicLegalDoc[])(
+it.each(['offer', 'privacy', 'rules', 'recurrent'] as PublicLegalDoc[])(
   'reloads %s in the selected language with a warm document cache',
   async (doc) => {
     const element = () => (

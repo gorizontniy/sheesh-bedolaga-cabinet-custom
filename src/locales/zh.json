@@ -8765,6 +8765,8 @@
     "deviceDiscount": "设备",
     "periodDiscount": "{{days}}天",
     "noDiscounts": "无折扣",
+    "contents": "目录",
+    "documents": "文件",
     "documentUnavailable": "文档暂不可用。"
   },
   "onboarding": {
@@ -9534,7 +9536,8 @@
   "footer": {
     "offer": "公开要约",
     "privacy": "隐私政策",
-    "recurrent": "定期付款"
+    "rules": "服务规则",
+    "recurrent": "自动续订"
   },
   "lite": {
     "status": {

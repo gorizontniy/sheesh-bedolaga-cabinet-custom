@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { PiCaretDown } from 'react-icons/pi';
 import DOMPurify from 'dompurify';
+import { LegalDocument } from '../components/LegalDocument';
 import { infoApi, type FaqPage, type InfoVisibility } from '../api/info';
 import { formatContent } from '../utils/legalContent';
 import { infoPagesApi } from '../api/infoPages';
@@ -408,11 +409,7 @@ export default function Info() {
       return <div className="py-8 text-center text-dark-400">{t('info.noContent')}</div>;
     }
 
-    return (
-      <div className="bento-card prose prose-invert max-w-none">
-        <div className="overflow-x-auto" dangerouslySetInnerHTML={{ __html: infoPageHtml }} />
-      </div>
-    );
+    return <LegalDocument html={infoPageHtml} />;
   };
 
   const renderContent = () => {
@@ -483,19 +480,7 @@ export default function Info() {
         return <div className="py-8 text-center text-dark-400">{t('info.noContent')}</div>;
       }
 
-      return (
-        <div className="bento-card prose prose-invert max-w-none">
-          <div
-            className="overflow-x-auto"
-            dangerouslySetInnerHTML={{ __html: formatContent(rules.content) }}
-          />
-          {rules.updated_at && (
-            <p className="mt-6 border-t border-dark-700 pt-4 text-sm text-dark-400">
-              {t('info.updatedAt')}: {new Date(rules.updated_at).toLocaleDateString(uiLocale())}
-            </p>
-          )}
-        </div>
-      );
+      return <LegalDocument html={formatContent(rules.content)} updatedAt={rules.updated_at} />;
     }
 
     if (activeTab === 'privacy') {
@@ -511,19 +496,7 @@ export default function Info() {
         return <div className="py-8 text-center text-dark-400">{t('info.noContent')}</div>;
       }
 
-      return (
-        <div className="bento-card prose prose-invert max-w-none">
-          <div
-            className="overflow-x-auto"
-            dangerouslySetInnerHTML={{ __html: formatContent(privacy.content) }}
-          />
-          {privacy.updated_at && (
-            <p className="mt-6 border-t border-dark-700 pt-4 text-sm text-dark-400">
-              {t('info.updatedAt')}: {new Date(privacy.updated_at).toLocaleDateString(uiLocale())}
-            </p>
-          )}
-        </div>
-      );
+      return <LegalDocument html={formatContent(privacy.content)} updatedAt={privacy.updated_at} />;
     }
 
     if (activeTab === 'offer') {
@@ -539,19 +512,7 @@ export default function Info() {
         return <div className="py-8 text-center text-dark-400">{t('info.noContent')}</div>;
       }
 
-      return (
-        <div className="bento-card prose prose-invert max-w-none">
-          <div
-            className="overflow-x-auto"
-            dangerouslySetInnerHTML={{ __html: formatContent(offer.content) }}
-          />
-          {offer.updated_at && (
-            <p className="mt-6 border-t border-dark-700 pt-4 text-sm text-dark-400">
-              {t('info.updatedAt')}: {new Date(offer.updated_at).toLocaleDateString(uiLocale())}
-            </p>
-          )}
-        </div>
-      );
+      return <LegalDocument html={formatContent(offer.content)} updatedAt={offer.updated_at} />;
     }
 
     if (activeTab === 'loyalty') {

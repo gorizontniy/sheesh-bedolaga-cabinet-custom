@@ -1,16 +1,5 @@
 import { useTranslation } from 'react-i18next';
-
-interface LegalLink {
-  href: string;
-  labelKey: string;
-  fallback: string;
-}
-
-const LINKS: LegalLink[] = [
-  { href: '/offer', labelKey: 'footer.offer', fallback: 'Публичная оферта' },
-  { href: '/privacy', labelKey: 'footer.privacy', fallback: 'Политика конфиденциальности' },
-  { href: '/recurrent-payments', labelKey: 'footer.recurrent', fallback: 'Рекуррентные платежи' },
-];
+import { useLegalLinks } from './legalLinks';
 
 interface LegalFooterProps {
   className?: string;
@@ -18,6 +7,7 @@ interface LegalFooterProps {
 
 export default function LegalFooter({ className = '' }: LegalFooterProps) {
   const { t } = useTranslation();
+  const links = useLegalLinks();
 
   return (
     // Ссылки разведены зазором, без «·» между ними: на узком экране ряд
@@ -25,7 +15,7 @@ export default function LegalFooter({ className = '' }: LegalFooterProps) {
     <footer
       className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[11px] leading-relaxed text-dark-500 ${className}`}
     >
-      {LINKS.map((link) => (
+      {links.map((link) => (
         <a
           key={link.href}
           href={link.href}
@@ -33,7 +23,7 @@ export default function LegalFooter({ className = '' }: LegalFooterProps) {
           rel="noopener noreferrer"
           className="transition-colors hover:text-accent-400"
         >
-          {t(link.labelKey, link.fallback)}
+          {t(link.labelKey)}
         </a>
       ))}
     </footer>
