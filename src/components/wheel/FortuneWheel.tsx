@@ -1,3 +1,4 @@
+import { BRAND_GLYPH, BRAND_GLYPH_BOX } from '@/brand/BrandMark';
 import { Trans } from 'react-i18next';
 import { useEffect, useRef, useState, memo } from 'react';
 import type { WheelPrize } from '../../api/wheel';
@@ -164,7 +165,7 @@ const FortuneWheel = memo(function FortuneWheel({
         }`}
         style={{
           background:
-            'radial-gradient(circle, rgba(139, 92, 246, 0.4) 0%, rgba(236, 72, 153, 0.2) 40%, transparent 70%)',
+            'radial-gradient(circle, rgba(205, 255, 56, 0.22) 0%, rgba(205, 255, 56, 0.08) 40%, transparent 70%)',
           filter: 'blur(25px)',
         }}
       />
@@ -175,24 +176,24 @@ const FortuneWheel = memo(function FortuneWheel({
           <div
             className={`absolute inset-[-10px] blur-lg transition-opacity ${isSpinning ? 'opacity-100' : 'opacity-70'}`}
             style={{
-              background: 'radial-gradient(circle, rgba(251, 191, 36, 0.9) 0%, transparent 60%)',
+              background: 'radial-gradient(circle, rgba(205, 255, 56, 0.6) 0%, transparent 60%)',
             }}
           />
           <svg width="44" height="56" viewBox="0 0 44 56" className="relative drop-shadow-2xl">
             <defs>
               <linearGradient id="pointerGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FDE68A" />
-                <stop offset="30%" stopColor="#FBBF24" />
-                <stop offset="70%" stopColor="#F59E0B" />
-                <stop offset="100%" stopColor="#D97706" />
+                <stop offset="0%" stopColor="#F3F3EE" />
+                <stop offset="30%" stopColor="#E2FF8A" />
+                <stop offset="70%" stopColor="#CDFF38" />
+                <stop offset="100%" stopColor="#8FBF1A" />
               </linearGradient>
               <filter id="pointerGlow">
                 <feDropShadow
                   dx="0"
                   dy="2"
                   stdDeviation="3"
-                  floodColor="#F59E0B"
-                  floodOpacity="0.6"
+                  floodColor="#0E0F12"
+                  floodOpacity="0.5"
                 />
               </filter>
             </defs>
@@ -202,8 +203,8 @@ const FortuneWheel = memo(function FortuneWheel({
               filter="url(#pointerGlow)"
             />
             <polygon points="22,50 6,16 22,4" fill="rgba(255,255,255,0.3)" />
-            <circle cx="22" cy="24" r="8" fill="#FEF3C7" />
-            <circle cx="22" cy="24" r="5" fill="#FBBF24" />
+            <circle cx="22" cy="24" r="8" fill="#0E0F12" />
+            <circle cx="22" cy="24" r="5" fill="#CDFF38" />
             <circle cx="19" cy="21" r="2" fill="white" opacity="0.8" />
           </svg>
         </div>
@@ -234,18 +235,18 @@ const FortuneWheel = memo(function FortuneWheel({
 
             {/* Outer ring gradient */}
             <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#C084FC" />
-              <stop offset="25%" stopColor="#A855F7" />
-              <stop offset="50%" stopColor="#7C3AED" />
-              <stop offset="75%" stopColor="#A855F7" />
-              <stop offset="100%" stopColor="#C084FC" />
+              <stop offset="0%" stopColor="#3A3E46" />
+              <stop offset="25%" stopColor="#23262C" />
+              <stop offset="50%" stopColor="#16181C" />
+              <stop offset="75%" stopColor="#23262C" />
+              <stop offset="100%" stopColor="#3A3E46" />
             </linearGradient>
 
             {/* Hub gradient */}
             <radialGradient id="hubGrad" cx="30%" cy="30%" r="70%">
-              <stop offset="0%" stopColor="#818CF8" />
-              <stop offset="50%" stopColor="#6366F1" />
-              <stop offset="100%" stopColor="#4338CA" />
+              <stop offset="0%" stopColor="#E2FF8A" />
+              <stop offset="50%" stopColor="#CDFF38" />
+              <stop offset="100%" stopColor="#A9DB1F" />
             </radialGradient>
 
             {/* Text shadow filter */}
@@ -258,9 +259,9 @@ const FortuneWheel = memo(function FortuneWheel({
                 compositing — phantom streaks toward the centre that are often
                 invisible in screen recordings but visible live. */}
             <radialGradient id="ledGlowGrad">
-              <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.95" />
-              <stop offset="45%" stopColor="#FDE047" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#FDE047" stopOpacity="0" />
+              <stop offset="0%" stopColor="#E2FF8A" stopOpacity="0.95" />
+              <stop offset="45%" stopColor="#CDFF38" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#CDFF38" stopOpacity="0" />
             </radialGradient>
 
             {/* SVG-native emoji shadow (not a CSS filter) for the same reason */}
@@ -360,7 +361,7 @@ const FortuneWheel = memo(function FortuneWheel({
             {`
               @keyframes ledChase {
                 0%, 100% { fill: #374151; stroke: #1F2937; }
-                10%, 30% { fill: #FEF08A; stroke: #FDE047; }
+                10%, 30% { fill: #CDFF38; stroke: #E2FF8A; }
               }
               @keyframes ledGlow {
                 0%, 100% { fill-opacity: 0; }
@@ -409,7 +410,7 @@ const FortuneWheel = memo(function FortuneWheel({
             cy={center}
             r={hubRadius}
             fill="url(#hubGrad)"
-            stroke="#A5B4FC"
+            stroke="#0E0F12"
             strokeWidth="3"
           />
 
@@ -423,32 +424,18 @@ const FortuneWheel = memo(function FortuneWheel({
             strokeWidth="1"
           />
 
-          {/* Hub shine */}
-          <ellipse cx={center - 10} cy={center - 12} rx={15} ry={10} fill="rgba(255,255,255,0.2)" />
-
-          {/* Center button */}
-          <circle
-            cx={center}
-            cy={center}
-            r={hubRadius - 12}
-            fill="#312E81"
-            stroke="#6366F1"
-            strokeWidth="2"
-          />
-
-          {/* Center text */}
-          <text
-            x={center}
-            y={center + 1}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fontSize="11"
-            fontWeight="bold"
-            fill="#C7D2FE"
-            letterSpacing="0.15em"
+          {/* Our mark in the middle; it does not turn with the wheel */}
+          <svg
+            x={center - 26}
+            y={center - 16}
+            width="52"
+            height="32"
+            viewBox={BRAND_GLYPH_BOX}
+            fill="#0E0F12"
+            aria-hidden="true"
           >
-            {isSpinning ? '...' : 'SPIN'}
-          </text>
+            <path d={BRAND_GLYPH} fillRule="evenodd" clipRule="evenodd" />
+          </svg>
         </svg>
 
         {/* Spinning overlay glow */}
@@ -456,7 +443,7 @@ const FortuneWheel = memo(function FortuneWheel({
           <div
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{
-              background: 'radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, transparent 50%)',
+              background: 'radial-gradient(circle, rgba(205, 255, 56, 0.18) 0%, transparent 50%)',
               animation: 'pulse 0.5s ease-in-out infinite',
             }}
           />
