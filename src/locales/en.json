@@ -1605,9 +1605,19 @@
     "youWon": "You won",
     "noPrize": "No luck this time...",
     "noHistory": "No spin history yet",
+    "gift": {
+      "rule": "Every {{amount}} ₽ you top up gives you one spin.",
+      "free": "Free:",
+      "empty": "No free spins yet.",
+      "delay": "They unlock two days after payment.",
+      "pending_one": "{{count}} more spin unlocks {{date}}.",
+      "pending_other": "{{count}} more spins, the next one unlocks {{date}}.",
+      "topUp": "Top up",
+      "history": "free"
+    },
     "banner": {
       "title": "Try your luck!",
-      "description": "Spin the wheel and win prizes: subscription days, balance, traffic and more!",
+      "description": "Spin the wheel: subscription days, money for your balance and a whole month of VPN.",
       "button": "Go to wheel"
     },
     "selectSubscription": "Select subscription",

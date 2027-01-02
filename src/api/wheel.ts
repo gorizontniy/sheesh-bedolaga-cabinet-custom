@@ -32,7 +32,14 @@ export interface WheelConfig {
   required_balance_kopeks: number;
   has_subscription: boolean;
   eligible_subscriptions: EligibleSubscription[] | null;
+  // Spins given for real deposits. Missing on an older bot, 0 kopeks = the gifts are off.
+  gift_spins?: number;
+  gift_spins_pending?: number;
+  gift_next_at?: string | null;
+  gift_kopeks_per_spin?: number;
 }
+
+export type WheelPaymentType = 'telegram_stars' | 'subscription_days' | 'gift';
 
 export interface SpinAvailability {
   can_spin: boolean;
@@ -197,10 +204,7 @@ export const wheelApi = {
     return response.data;
   },
 
-  spin: async (
-    paymentType: 'telegram_stars' | 'subscription_days',
-    subscriptionId?: number,
-  ): Promise<SpinResult> => {
+  spin: async (paymentType: WheelPaymentType, subscriptionId?: number): Promise<SpinResult> => {
     const response = await apiClient.post<SpinResult>('/cabinet/wheel/spin', {
       payment_type: paymentType,
       ...(subscriptionId != null && { subscription_id: subscriptionId }),

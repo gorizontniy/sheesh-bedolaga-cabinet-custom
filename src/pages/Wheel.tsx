@@ -2,7 +2,14 @@ import { uiLocale } from '@/utils/uiLocale';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { wheelApi, type WheelPrize, type SpinResult, type SpinHistoryItem } from '../api/wheel';
+import { Link } from 'react-router';
+import {
+  wheelApi,
+  type WheelPaymentType,
+  type WheelPrize,
+  type SpinResult,
+  type SpinHistoryItem,
+} from '../api/wheel';
 import FortuneWheel from '../components/wheel/FortuneWheel';
 import WheelLegend from '../components/wheel/WheelLegend';
 import { usePlatform, useHaptic } from '@/platform';
@@ -12,7 +19,7 @@ import { Button } from '@/components/primitives/Button/Button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import { PiCaretDown } from 'react-icons/pi';
-import { StarIcon, CalendarIcon, HistoryIcon, CloseIcon } from '@/components/icons';
+import { CalendarIcon, HistoryIcon, CloseIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
 
@@ -40,6 +47,8 @@ function neutralIndex(prizes: WheelPrize[]): number {
   const idx = prizes.findIndex((p) => p.prize_type === 'nothing');
   return idx === -1 ? 0 : idx;
 }
+
+const formatRubles = (kopeks: number) => (kopeks / 100).toLocaleString(uiLocale());
 
 /**
  * Rotation that lands the wheel on the ACTUAL won prize's sector.
@@ -87,9 +96,7 @@ export default function Wheel() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [targetRotation, setTargetRotation] = useState<number | null>(null);
   const [spinResult, setSpinResult] = useState<SpinResult | null>(null);
-  const [paymentType, setPaymentType] = useState<'telegram_stars' | 'subscription_days'>(
-    'telegram_stars',
-  );
+  const [paymentType, setPaymentType] = useState<WheelPaymentType>('telegram_stars');
   const [isPayingStars, setIsPayingStars] = useState(false);
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const [showStarsConfirm, setShowStarsConfirm] = useState(false);
@@ -118,7 +125,9 @@ export default function Wheel() {
     const starsEnabled = config.spin_cost_stars_enabled && config.spin_cost_stars;
     const daysEnabled = config.spin_cost_days_enabled && config.spin_cost_days;
 
-    if (starsEnabled) {
+    if (config.gift_spins) {
+      setPaymentType('gift');
+    } else if (starsEnabled) {
       setPaymentType('telegram_stars');
     } else if (daysEnabled) {
       setPaymentType('subscription_days');
@@ -500,10 +509,17 @@ export default function Wheel() {
 
   const starsEnabled = config.spin_cost_stars_enabled && config.spin_cost_stars;
   const daysEnabled = config.spin_cost_days_enabled && config.spin_cost_days;
-  const bothMethodsAvailable = !!(starsEnabled && daysEnabled);
+  const giftsOn = !!config.gift_kopeks_per_spin;
+  const giftSpins = config.gift_spins ?? 0;
+  const giftPending = config.gift_spins_pending ?? 0;
+  const methodCount = [giftsOn, starsEnabled, daysEnabled].filter(Boolean).length;
 
   // Stars via Telegram invoice don't require ruble balance, so only check daily limit
-  const dailyLimitReached = config.daily_limit > 0 && config.user_spins_today >= config.daily_limit;
+  // Gift spins have no daily limit
+  const dailyLimitReached =
+    paymentType !== 'gift' &&
+    config.daily_limit > 0 &&
+    config.user_spins_today >= config.daily_limit;
   const noSubscription = !config.has_subscription;
   const needsSubscriptionPick =
     paymentType === 'subscription_days' &&
@@ -517,21 +533,29 @@ export default function Wheel() {
     dailyLimitReached ||
     noSubscription ||
     needsSubscriptionPick ||
-    (paymentType === 'telegram_stars' ? !starsEnabled : !config.can_spin);
+    (paymentType === 'gift'
+      ? giftSpins === 0
+      : paymentType === 'telegram_stars'
+        ? !starsEnabled
+        : !config.can_spin);
 
   return (
     <div className="animate-fade-in space-y-6 pb-8">
       {/* Simple Header */}
       <div>
         <h1 className="text-2xl font-bold text-dark-50">{t('wheel.title')}</h1>
-        {config.daily_limit > 0 && (
+        {giftsOn ? (
+          <p className="mt-1 text-dark-400">
+            {t('wheel.gift.rule', { amount: formatRubles(config.gift_kopeks_per_spin ?? 0) })}
+          </p>
+        ) : config.daily_limit > 0 ? (
           <p className="mt-1 text-dark-400">
             {t('wheel.spinsRemaining')}:{' '}
             <span className="inline-flex items-center rounded-full bg-accent-500/15 px-2 py-0.5 text-sm font-medium text-accent-400">
               {Math.max(0, config.daily_limit - config.user_spins_today)}/{config.daily_limit}
             </span>
           </p>
-        )}
+        ) : null}
       </div>
 
       {/* Wheel Section */}
@@ -553,12 +577,26 @@ export default function Wheel() {
             {/* Spin Controls */}
             <div className="mt-8 space-y-4">
               {/* Payment type selector */}
-              {(starsEnabled || daysEnabled) && (
+              {methodCount > 0 && (
                 <div className="rounded-xl border border-dark-700/30 bg-dark-800/30 px-1 pb-1 pt-2">
                   <p className="mb-1 text-center text-xs text-dark-400">{t('wheel.spinCost')}</p>
                   <div
-                    className={`grid gap-1 ${bothMethodsAvailable ? 'grid-cols-2' : 'grid-cols-1'}`}
+                    className={`grid gap-1 ${['grid-cols-1', 'grid-cols-2', 'grid-cols-3'][methodCount - 1]}`}
                   >
+                    {giftsOn && (
+                      <button
+                        onClick={() => setPaymentType('gift')}
+                        disabled={isSpinning}
+                        className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
+                          paymentType === 'gift'
+                            ? 'bg-accent-500/15 text-accent-400'
+                            : 'text-dark-400 hover:text-dark-200'
+                        }`}
+                      >
+                        {t('wheel.gift.free')}
+                        <span className="tabular-nums">{giftSpins}</span>
+                      </button>
+                    )}
                     {starsEnabled && (
                       <button
                         onClick={() => setPaymentType('telegram_stars')}
@@ -569,7 +607,6 @@ export default function Wheel() {
                             : 'text-dark-400 hover:text-dark-200'
                         }`}
                       >
-                        <StarIcon />
                         {`${config.spin_cost_stars} ⭐`}
                       </button>
                     )}
@@ -658,6 +695,33 @@ export default function Wheel() {
                 </Button>
               )}
 
+              {/* Gift spins: what is waiting, and how to earn the next one */}
+              {!isSpinning && !noSubscription && paymentType === 'gift' && (
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-dark-400">
+                  <p>
+                    {giftPending > 0 && config.gift_next_at
+                      ? t('wheel.gift.pending', {
+                          count: giftPending,
+                          date: new Date(config.gift_next_at).toLocaleString(uiLocale(), {
+                            day: 'numeric',
+                            month: 'long',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          }),
+                        })
+                      : giftSpins === 0
+                        ? t('wheel.gift.empty')
+                        : t('wheel.gift.delay')}
+                  </p>
+                  <Link
+                    to="/balance/top-up"
+                    className="font-medium text-accent-400 transition-colors hover:text-accent-300"
+                  >
+                    {t('wheel.gift.topUp')}
+                  </Link>
+                </div>
+              )}
+
               {/* No subscription hint */}
               {!isSpinning && noSubscription && (
                 <div className="rounded-linear border border-warning-500/30 bg-warning-500/5 p-4 text-center">
@@ -667,7 +731,7 @@ export default function Wheel() {
               {/* Cannot spin hint — only show for days payment (Stars via invoice always works) */}
               {!isSpinning &&
                 !noSubscription &&
-                paymentType !== 'telegram_stars' &&
+                paymentType === 'subscription_days' &&
                 !config.can_spin && (
                   <div className="rounded-linear border border-dark-700/30 bg-dark-800/30 p-4 text-center">
                     <p className="text-dark-400">
@@ -807,10 +871,11 @@ export default function Wheel() {
                           </div>
                         </div>
                         <div className="shrink-0 whitespace-nowrap text-sm text-dark-400">
-                          -
-                          {item.payment_type === 'telegram_stars'
-                            ? `${item.payment_amount} ⭐`
-                            : `${item.payment_amount}${t('wheel.days').charAt(0)}`}
+                          {item.payment_type === 'gift'
+                            ? t('wheel.gift.history')
+                            : item.payment_type === 'telegram_stars'
+                              ? `-${item.payment_amount} ⭐`
+                              : `-${item.payment_amount}${t('wheel.days').charAt(0)}`}
                         </div>
                       </motion.div>
                     ))}

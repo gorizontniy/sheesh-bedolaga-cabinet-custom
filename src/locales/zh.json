@@ -1556,6 +1556,15 @@
     "confirmStarsPayment": "您将被重定向到Telegram进行一次转盘支付。",
     "payStars": "支付 {{count}} ⭐",
     "noHistory": "暂无抽奖记录",
+    "gift": {
+      "rule": "每充值 {{amount}} ₽ 赠送一次转盘机会。",
+      "free": "免费：",
+      "empty": "暂无免费次数。",
+      "delay": "付款两天后解锁。",
+      "pending_other": "还有 {{count}} 次，最近一次将于 {{date}} 解锁。",
+      "topUp": "充值",
+      "history": "免费"
+    },
     "banner": {
       "title": "试试运气！",
       "description": "转动转盘赢取奖品：订阅天数、余额、流量等！",
